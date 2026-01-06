@@ -1,0 +1,19 @@
+# Terraform : fichiers temporaires et états (contiennent des infos sensibles)
+.terraform/
+*.tfstate
+*.tfstate.backup
+.terraform.lock.hcl
+
+# Clés SSH (CRITIQUE : NE JAMAIS PUBLIER)
+terraform/keys/id_rsa
+terraform/keys/id_rsa.pub
+
+# Python : fichiers compilés
+__pycache__/
+*.pyc
+
+# Ansible : fichiers temporaires
+*.retry
+
+# IDE
+.vscode/

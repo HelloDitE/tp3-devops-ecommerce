@@ -1,0 +1,55 @@
+---
+- name: Déploiement API Flask sur EC2
+  hosts: api
+  become: yes  # Exécuter les commandes en tant que root (sudo)
+  vars:
+    project_path: /home/ec2-user/app
+
+  tasks:
+    # 1. Installation de Docker
+    - name: Mettre à jour les paquets yum
+      yum:
+        name: "*"
+        state: latest
+
+    - name: Installer Docker
+      yum:
+        name: docker
+        state: present
+
+    - name: Démarrer et activer le service Docker
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    # 2. Copie du code (depuis ton PC vers l'EC2)
+    - name: Créer le dossier du projet sur l'EC2
+      file:
+        path: "{{ project_path }}"
+        state: directory
+        owner: ec2-user
+        group: ec2-user
+
+    - name: Copier les fichiers de l'application (web/) vers l'EC2
+      copy:
+        src: ../web/
+        dest: "{{ project_path }}/"
+        owner: ec2-user
+        group: ec2-user
+        mode: '0644'
+
+    # 3. Construction et Lancement (Méthode simple via Shell)
+    - name: Stopper l'ancien conteneur s'il existe
+      shell: "docker stop api-container || true"
+      
+    - name: Supprimer l'ancien conteneur s'il existe
+      shell: "docker rm api-container || true"
+
+    - name: Construire l'image Docker
+      shell: "docker build -t my-api ."
+      args:
+        chdir: "{{ project_path }}"
+
+    - name: Lancer le conteneur (Port 5000)
+      shell: "docker run -d -p 5000:5000 --name api-container my-api"
